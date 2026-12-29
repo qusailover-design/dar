@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>دار العيلة</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--sky1:light-dark(#4fa6d3,#0a1530);--sky2:light-dark(#c4e6f0,#27426b);--orb:light-dark(#fff6cf,#e9edf7);
+--stone:light-dark(#eedfd6,#3b4160);--joint:light-dark(#d9c4b9,#2d334e);--trim:light-dark(#fffaf6,#59607f);--on:light-dark(#2a2030,#f5f1f4);
+--sh:light-dark(#1d6391,#1b4f78);--sh2:light-dark(#154c71,#123a5a);--lit:#ffcf5c;--dim:light-dark(#38506a,#10192d);
+--deep:light-dark(#143f5e,#0e2a42);--bg:light-dark(#fff,#111729);--ink:light-dark(#1f1b2a,#eeeaf2);--soft:light-dark(#625c70,#b3aec4);--line:light-dark(#ddd8e2,#333b56);--red:light-dark(#c91f3a,#ff6b7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,.nm{font-family:"Aref Ruqaa","IBM Plex Sans Arabic",serif;font-weight:700;line-height:1.3;margin:0}
+p{margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1100px;margin:auto}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+header{position:relative;background:linear-gradient(var(--sky1),var(--sky2));padding:28px max(5vw,16px) 40px;overflow:hidden}
+header .in{position:relative}
+header h1{font-size:clamp(40px,7vw,60px);color:light-dark(#0d2f47,#fff)}
+header p{color:light-dark(#0d2f47,#e4ebf7);max-width:36em;font-weight:500}
+.orb{position:absolute;left:8%;top:26px;width:84px;height:84px;border-radius:50%;background:var(--orb)}
+.wall{background-color:var(--stone);color:var(--on);border-top:14px solid var(--trim);box-shadow:inset 0 10px 0 var(--joint);padding:44px max(5vw,16px) 34px;
+background-image:linear-gradient(var(--joint) 2px,transparent 2px),linear-gradient(90deg,var(--joint) 2px,transparent 2px),linear-gradient(90deg,var(--joint) 2px,transparent 2px);background-size:100% 44px,120px 88px,120px 88px;background-position:0 0,0 0,60px 44px;background-repeat:repeat;background-blend-mode:normal}
+.wins{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:30px 18px;max-width:1100px;margin:auto}
+.win{background:none;border:0;padding:0;text-align:center;display:block;border-radius:12px}
+.arch{position:relative;display:block;width:min(100%,170px);aspect-ratio:4/5;margin:auto;border:11px solid var(--trim);border-bottom:0;border-radius:90px 90px 0 0;overflow:hidden;background:var(--dim)}
+.lit .arch{background:linear-gradient(#ffe49a,var(--lit))}
+.arch b{position:absolute;inset:36% 22% auto;color:#fff;font-size:15px;line-height:1.35;font-weight:700}.lit .arch b{color:#3a2600}
+.arch i{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(var(--sh) 0 9px,var(--sh2) 9px 12px);border:4px solid var(--sh2);transition:transform .35s}
+.arch i:first-of-type{right:0;transform-origin:right}.arch i:last-of-type{left:0;transform-origin:left}
+.win[aria-pressed=true] i{transform:scaleX(.28)}.lit i{transform:scaleX(.7)}
+.sill{display:block;width:min(100% + 0px,200px);height:15px;margin:auto;background:var(--trim);box-shadow:0 5px 0 var(--joint);position:relative}
+.pot{position:absolute;bottom:15px;left:12px;width:44px;height:48px}
+.tag{display:inline-block;margin-top:14px;padding:4px 16px 8px;background:var(--stone);border-radius:10px}
+.win[aria-pressed=true] .tag{background:var(--deep);color:#fff}
+.nm{display:block;font-size:27px}.tag small{font-size:15px;display:block;line-height:1.3}
+.add{display:block;margin:24px auto 0}
+.btn{min-height:46px;padding:8px 20px;border-radius:10px;border:2px solid currentColor;background:none;font-weight:700}
+.wall .btn{background:var(--stone)}
+.main{background:var(--red);border-color:var(--red);color:light-dark(#fff,#1c0a10)}
+.link{background:none;border:0;padding:8px 4px;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#tell{background:var(--deep);color:#fff}
+#tell :focus-visible{outline-color:#ffcf5c}
+#tell .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 52px}
+#q{font-size:clamp(30px,4.4vw,44px);margin:6px 0 14px}
+#tell .soft{color:#c6dbe9}
+label{display:block;font-weight:500;font-size:15px}
+input,textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:9px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+textarea{min-height:110px;resize:vertical}
+form{display:grid;gap:14px}.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#rec{display:flex;align-items:center;gap:16px;border:0;background:var(--red);color:light-dark(#fff,#1c0a10);border-radius:60px;padding:10px 12px 10px 28px;font-size:20px;font-weight:700;min-height:76px;margin:16px 0 8px}
+#rec span{width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+#rec span::after{content:"";width:22px;height:22px;border-radius:50%;background:#c91f3a}
+#rec.on span::after{border-radius:4px}
+audio{width:100%;display:block;margin:10px 0}
+#pick{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:16px}
+#file{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+#pick:focus-within{outline:3px solid #ffcf5c}
+#msg{min-height:1.6em;font-weight:500}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(460px,92vw);padding:24px}dialog::backdrop{background:#0009}
+.bar{justify-content:space-between;margin-bottom:22px}.bar h2{font-size:38px}
+.tools{flex:1 1 260px;max-width:380px}
+.chips{gap:8px;margin-bottom:20px}.chips button{min-height:44px;padding:4px 16px;border-radius:30px;border:1.5px solid var(--line);background:none}.chips [aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.st{display:grid;grid-template-columns:118px minmax(0,1fr);gap:6px 24px;padding:22px 0;border-top:1.5px solid var(--line)}
+.yr{font-size:32px;font-weight:700;line-height:1.2;color:var(--red)}.yr.no{font-size:16px;color:var(--soft);font-weight:500}
+.st h3{font-size:27px}.st .meta{color:var(--soft);font-size:15px}.st .tx{white-space:pre-wrap;overflow-wrap:anywhere;max-width:66ch;margin-top:6px}
+.au{flex:0 1 auto}.au:has(audio){flex:1 1 260px;max-width:460px}
+.empty{padding:30px 0;border-top:1.5px solid var(--line);max-width:34em}
+@media(max-width:760px){#tell .in{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:minmax(0,1fr)}.orb{width:58px;height:58px}}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}.wins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="orb"></div><div class="in"><h1>دار العيلة</h1><p>كل شباك جيل، وكل حكاية بتضوّي شباك. اختار شخص واحكي عنه.</p></div></header>
+<section class="wall" aria-label="أهل الدار"><div class="wins" id="wins"><p id="load">عم نفتح الدار…</p></div>
+<button class="btn add" id="addP" type="button">ضيف شخص للدار</button></section>
+<section class="band" id="tell"><div class="in">
+<div><p class="soft" id="who">سؤال اليوم</p><h2 id="q"></h2>
+<div class="row"><button class="link" id="next" type="button">سؤال تاني</button><button class="link" id="free" type="button">حكاية من عندي</button><button class="link" id="editP" type="button">عدّل الشخص</button></div>
+<button id="rec" type="button"><span></span><em style="font-style:normal" id="recT">سجّل الحكاية</em></button>
+<p class="soft" id="recN">اكبس واحكي على راحتك، واكبس مرة تانية لما تخلص.</p>
+<label id="pick">أو ضيف تسجيل من الموبايل<input type="file" id="file" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav"></label>
+<div id="prev" hidden><audio id="pa" controls></audio><button class="link" id="drop" type="button">شيل التسجيل</button></div></div>
+<form id="f" autocomplete="off">
+<label>عنوان الحكاية<input id="title" maxlength="120"></label>
+<label>الحكاية مكتوبة (اختياري إذا في تسجيل)<textarea id="text" maxlength="40000"></textarea></label>
+<div class="two"><label>مين اللي حكاها؟<input id="teller" maxlength="80"></label><label>السنة، ولو تقريباً<input id="year" inputmode="numeric" maxlength="4"></label><label>المكان<input id="place" maxlength="80"></label></div>
+<div class="row"><button class="btn main" id="save">احفظ الحكاية</button><button class="link" id="cancel" type="button" hidden>إلغاء التعديل</button></div>
+<p id="msg" role="status"></p></form></div></section>
+<main class="band"><div class="in"><div class="row bar"><h2>حكايات الدار</h2><div class="tools"><input id="find" type="search" placeholder="دوّر على اسم أو مكان أو كلمة" aria-label="بحث"></div></div>
+<div class="row chips" id="chips"></div><div id="list"></div><p class="empty" id="empty"></p>
+<button class="btn" id="copy" type="button">انسخ كل الحكايات المكتوبة</button></div></main>
+<dialog id="dlg" aria-labelledby="dh"><form id="pf"><h2 id="dh">شخص بالدار</h2>
+<label>الاسم<input id="pn" required maxlength="60"></label><label>القرابة<input id="pr" maxlength="60" placeholder="مثلاً: ستي، أم أبوي"></label>
+<label>سنة الميلاد، ولو تقريباً<input id="pb" inputmode="numeric" maxlength="4"></label><label>البلد<input id="pl" maxlength="80"></label>
+<label>الترتيب بالدار (1 هو الأقدم)<input id="po" inputmode="numeric" maxlength="3"></label>
+<div class="row"><button class="btn main">احفظ</button><button class="link" type="button" id="pc">إلغاء</button></div><p id="pm" role="status"></p></form></dialog>
+<script src="config.js"></script><script src="questions.js"></script><script>{
+let key=location.hash.slice(1);try{if(key)localStorage.darKeeper=key;else key=localStorage.darKeeper||""}catch{}
+const api=async(op,b={})=>{const r=await fetch(DAR_API,{method:"POST",headers:{"content-type":"application/json","x-dar-key":key},body:JSON.stringify({op,...b})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error),{status:r.status});return j};
+const $=i=>document.getElementById(i),h=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
+const Q=QUESTIONS;
+const num=v=>{const s=String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');return s?+s:null};
+const cnt=n=>n==0?'لسا ما في حكايات':n==1?'حكاية وحدة':n==2?'حكايتين':n%100>=3&&n%100<=10?n+' حكايات':n+' حكاية';
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const POT='<svg class="pot" viewBox="0 0 44 48" aria-hidden="true"><path d="M22 34C12 28 8 20 8 12M22 34C22 24 22 16 23 7M22 34C32 28 35 22 37 14" stroke="#2f7d4a" stroke-width="3" fill="none"/><ellipse cx="14" cy="24" rx="7" ry="5" fill="#3f9a5c"/><ellipse cx="30" cy="25" rx="7" ry="5" fill="#2f7d4a"/><circle cx="8" cy="11" r="6" fill="#d7263d"/><circle cx="23" cy="7" r="7" fill="#e8445a"/><circle cx="37" cy="13" r="6" fill="#d7263d"/><path d="M11 32h22l-3 16H14z" fill="#b5553a"/><path d="M22 32h11l-3 16h-8z" fill="#96432d"/></svg>';
+let people=[],stories=[],sel=null,qi=0,filt='',ed=null,edP=null,blob=null,secs=0,mr=null,busy=false,ready=false,fid=null;
+const F=['title','text','teller','year','place'],pname=id=>people.find(p=>p.id==id)?.name||'';
+const say=(t)=>$('msg').textContent=t;
+const errT=e=>e?.message=='type'?'نوع الملف مش مدعوم. جرّب m4a أو mp3 أو ogg.':'ما انحفظت، في مشكلة بالاتصال. جرّب كمان مرة، كل شي كتبته لسا موجود.';
+function wins(){
+  const w=$('wins');if(!ready)return;const act=document.activeElement?.dataset?.pid;
+  w.replaceChildren(...people.map((p,i)=>{const n=stories.filter(s=>s.person==p.id).length;
+    const sill=h('span',{className:'sill'});if(i%2==0)sill.innerHTML=POT;
+    const b=h('button',{type:'button',className:'win'+(n?' lit':''),onclick(){sel=p.id;qi=firstQ();ask();wins();if(innerWidth<760)$('tell').scrollIntoView({behavior:'smooth'})}},
+      h('span',{className:'arch'},p.id==sel?h('b',{textContent:cnt(n)}):null,h('i'),h('i')),sill,
+      h('span',{className:'tag'},h('span',{className:'nm',textContent:p.name}),h('small',{textContent:[p.rel,p.born].filter(Boolean).join('، ')})));
+    b.dataset.pid=p.id;b.setAttribute('aria-pressed',p.id==sel);return b}));
+  if(!people.length)w.append(h('p',{textContent:'الدار لسا فاضية. ضيف أول شخص.'}));
+  if(act)w.querySelector(`[data-pid="${CSS.escape(act)}"]`)?.focus({preventScroll:true});
+}
+const firstQ=()=>{const d=new Set(stories.filter(s=>s.person==sel).map(s=>s.q));const i=Q.findIndex(q=>!d.has(q));return i<0?0:i};
+function ask(){$('who').textContent=sel?'سؤال عن '+pname(sel):'اختار شباك أول';$('q').textContent=qi<0?'احكي اللي ببالك':Q[qi];$('editP').hidden=!sel}
+const cards=new Map();
+function list(){
+  const t=$('find').value.trim();
+  const v=stories.filter(s=>(!filt||s.person==filt)&&(!t||[s.status=='new'?'جديد':'',s.title,s.text,s.teller,s.place,s.year,s.q,pname(s.person)].join(' ').includes(t))).sort((a,b)=>(b.status=='new')-(a.status=='new')||(a.year??9999)-(b.year??9999)||String(a.at).localeCompare(String(b.at)));
+  const L=$('list'),keep=new Set;
+  v.forEach((s,i)=>{const sig=JSON.stringify(s)+pname(s.person);let c=cards.get(s.id);if(!c||c.sig!=sig){const n=card(s);c?.el.replaceWith(n);c={el:n,sig};cards.set(s.id,c)}keep.add(c.el);if(L.children[i]!==c.el)L.insertBefore(c.el,L.children[i]||null)});
+  [...L.children].forEach(e=>keep.has(e)||e.remove());
+  $('empty').hidden=!!v.length||!ready;$('empty').textContent=stories.length?'ما في حكاية بهالبحث.':'الدار لسا ساكتة. ابدأ بأكبر واحد بالعيلة اليوم: اكبس على شباكه، واسأل، وسجّل. هون رح تترتب الحكايات حسب السنة.';
+  $('copy').hidden=!stories.length;$('chips').hidden=!stories.length;
+  $('chips').replaceChildren(...[{id:'',name:'الكل'},...people].map(p=>{const b=h('button',{type:'button',textContent:p.name,onclick(){filt=p.id;list()}});b.setAttribute('aria-pressed',filt==p.id);return b}));
+}
+function card(s){
+  const box=h('div',{className:'au'});
+  if(s.audio){const b=h('button',{type:'button',className:'btn',textContent:'اسمع التسجيل'+(s.secs?' ('+mmss(s.secs)+')':''),async onclick(){b.disabled=true;
+    try{const a=h('audio',{controls:true,src:(await api('audio',{id:s.id})).url});b.replaceWith(a);a.play().catch(()=>{})}
+    catch{b.disabled=false;b.textContent='ما زبط الصوت، جرّب كمان مرة'}}});box.append(b)}
+  let arm=0;const del=h('button',{type:'button',className:'link',textContent:'احذف',async onclick(){if(!arm){arm=1;del.textContent='متأكد؟ اكبس كمان مرة للحذف';setTimeout(()=>{arm=0;del.textContent='احذف'},5000);return}
+    try{await api('del',{id:s.id});if(ed?.id==s.id)reset();await load()}catch{del.textContent='ما انحذفت، جرّب كمان مرة'}}});
+  return h('article',{className:'st'},h('div',{className:'yr'+(s.year?'':' no'),textContent:s.status=='new'?'وصلت جديد':s.year||'بلا سنة'}),
+    h('div',{},h('h3',{textContent:s.title}),h('p',{className:'meta',textContent:['عن '+pname(s.person),s.teller&&'حكاها '+s.teller,s.place].filter(Boolean).join('، ')}),
+      s.text?h('p',{className:'tx',textContent:s.text}):null,h('div',{className:'row',style:'margin-top:10px'},box,h('button',{type:'button',className:'link',textContent:s.status=='new'?'رتّبها':'عدّل',onclick(){edit(s)}}),del)));
+}
+function edit(s){if(mr||busy)return;reset();ed=s;sel=s.person;qi=Q.indexOf(s.q);F.forEach(k=>$(k).value=s[k]??'');ask();wins();$('cancel').hidden=false;$('save').textContent='احفظ التعديل';$('rec').hidden=$('pick').hidden=true;$('recN').textContent=s.audio?'التسجيل محفوظ متل ما هو. ضيف العنوان والسنة والمكان.':'';$('tell').scrollIntoView({behavior:'smooth'})}
+function setBlob(b,s=0){blob=b;secs=s;if($('pa').src)URL.revokeObjectURL($('pa').src);$('prev').hidden=!b;if(b)$('pa').src=URL.createObjectURL(b);else $('pa').removeAttribute('src');fid=null}
+function reset(){ed=null;$('rec').hidden=$('pick').hidden=false;setBlob(null);F.forEach(k=>{if(k!='teller')$(k).value=''});$('cancel').hidden=true;$('save').textContent='احفظ الحكاية';$('recN').textContent='اكبس واحكي على راحتك، واكبس مرة تانية لما تخلص.';$('file').value='';say('')}
+$('rec').onclick=async()=>{
+  if(mr){mr.stop();return}if(busy)return;
+  if(!navigator.mediaDevices||!window.MediaRecorder)return $('recN').textContent='التسجيل مش متاح هون. سجّل من تطبيق المسجّل بالموبايل وضيف الملف من تحت.';
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('recN').textContent=e.name=='NotFoundError'?'ما لقينا ميكروفون. فيك تضيف تسجيل جاهز من تحت.':'الميكروفون مش متاح هون. افتح الصفحة من المتصفح بدل التطبيق، أو سجّل بالموبايل وضيف الملف من تحت.';return}
+  const ty=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t)),ch=[],t0=Date.now();
+  try{mr=new MediaRecorder(st,{...(ty&&{mimeType:ty}),audioBitsPerSecond:32000})}catch{st.getTracks().forEach(t=>t.stop());$('recN').textContent='التسجيل ما اشتغل بهالمتصفح. ضيف تسجيل جاهز من تحت.';return}
+  const tick=setInterval(()=>$('recT').textContent='وقّف  '+mmss((Date.now()-t0)/1000),500);
+  mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  mr.onstop=()=>{clearInterval(tick);st.getTracks().forEach(t=>t.stop());const ty=(mr.mimeType||'audio/webm').split(';')[0];mr=null;$('rec').classList.remove('on');$('recT').textContent='سجّل من جديد';if(ch.length)setBlob(new Blob(ch,{type:ty}),Math.round((Date.now()-t0)/1000));$('recN').textContent='خلص التسجيل. اسمعه، وبعدها احفظ الحكاية.'};
+  mr.start(1000);$('rec').classList.add('on');$('recT').textContent='وقّف  0:00';$('recN').textContent='عم نسجّل هلق. احكي على راحتك.';
+};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>50e6){say('الملف أكبر من 50 ميغا. قسمه لتسجيلين.');return}say('');setBlob(f);$('pa').onloadedmetadata=()=>{if(blob==f&&isFinite($('pa').duration))secs=Math.round($('pa').duration)}};
+$('drop').onclick=()=>{setBlob(null);$('file').value='';$('recT').textContent='سجّل الحكاية'};
+$('cancel').onclick=reset;
+$('next').onclick=()=>{qi=(qi+1)%Q.length;ask()};$('free').onclick=()=>{qi=-1;ask();$('title').focus()};
+$('f').onsubmit=async e=>{e.preventDefault();if(busy)return;
+  if(mr)return say('وقّف التسجيل أول.');if(!sel)return say('اختار شباك أول.');
+  const x=$('text').value.trim();if(!x&&!blob&&!ed?.audio)return say('سجّل الحكاية أو اكتبها أول.');
+  busy=true;$('save').disabled=true;const b=blob,old=ed;
+  try{fid??=old?.id||crypto.randomUUID();const q=qi<0?'':Q[qi];
+    if(b){const type=(b.type||'audio/mp4').split(';')[0];say('عم نحفظ الصوت…');const r=await api('begin',{id:fid,person:sel,q,type,secs});if(!r.done){const u=await fetch(r.url,{method:'PUT',headers:{'content-type':type,'x-upsert':'true'},body:b});if(!u.ok)throw 0;await api('finish',{id:fid})}}
+    await api('save',{id:fid,person:sel,q,title:$('title').value.trim()||(q?q.split(':')[0]:'حكاية'),text:x,teller:$('teller').value,year:num($('year').value),place:$('place').value});
+    await load();
+    reset();$('recT').textContent='سجّل الحكاية';say('انحفظت، وضوّى الشباك.');qi=(qi+1)%Q.length;ask();
+  }catch(e){say(errT(e))}busy=false;$('save').disabled=false};
+function person(p){edP=p;$('pn').value=p?.name||'';$('pr').value=p?.rel||'';$('pb').value=p?.born||'';$('pl').value=p?.place||'';$('po').value=p?.ord??people.length+1;$('pm').textContent='';$('dlg').showModal()}
+$('addP').onclick=()=>person(null);$('editP').onclick=()=>person(people.find(p=>p.id==sel));$('pc').onclick=()=>$('dlg').close();
+$('pf').onsubmit=async e=>{e.preventDefault();
+  try{await api('person',{id:edP?.id||crypto.randomUUID(),name:$('pn').value,rel:$('pr').value,born:num($('pb').value),place:$('pl').value,ord:num($('po').value)??people.length+1});await load();$('dlg').close()}catch(x){$('pm').textContent=errT(x)}};
+$('find').oninput=list;
+$('copy').onclick=async()=>{const t=people.map(p=>{const s=stories.filter(s=>s.person==p.id).sort((a,b)=>(a.year??9999)-(b.year??9999));return s.length?p.name+'\n\n'+s.map(s=>[s.title+(s.year?' ('+s.year+')':''),s.text||'(تسجيل صوتي)',s.teller&&'حكاها '+s.teller].filter(Boolean).join('\n')).join('\n\n'):''}).filter(Boolean).join('\n\n\n');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='انتسخت'}catch{$('copy').textContent='النسخ مش مسموح هون'}setTimeout(()=>$('copy').textContent='انسخ كل الحكايات المكتوبة',2500)};
+async function load(){const d=await api('list');ready=true;people=d.people;stories=d.stories;if(!people.some(p=>p.id==sel))sel=people[0]?.id||null;wins();list()}
+async function go(){try{await load();qi=firstQ();ask()}catch(e){$('load').textContent=e.status==403?'هاد مش رابط صاحب الدار. افتح رابطك الخاص مرة تانية.':'ما في اتصال، عم نجرّب كمان مرة…';if(e.status!=403)setTimeout(go,6000)}}
+addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!busy)load().catch(()=>{})});ask();list();go();
+}</script></body></html>

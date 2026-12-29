@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>احكيلنا</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:#143f5e;color:#fff;font:500 22px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+main{min-height:100%;max-width:640px;margin:auto;padding:28px 22px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+p{margin:0}h1{font:700 clamp(34px,9.5vw,52px)/1.4 "Aref Ruqaa",serif;margin:auto 0 0}
+#who{font-size:24px;color:#ffe49a}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;color:#fff}:focus-visible{outline:4px solid #ffcf5c;outline-offset:4px}
+#rec{width:210px;height:210px;border-radius:50%;background:#c91f3a;border:12px solid #fff;font-size:34px;line-height:1.3;margin-top:14px}
+#rec.on{background:#fff;color:#a3132c;border-color:#c91f3a}
+#sub{min-height:3.2em;color:#dcebf5}#skip{background:none;text-decoration:underline;text-underline-offset:6px;min-height:56px;padding:8px 20px;margin-bottom:auto}
+#net{font-size:19px;background:#0c2b42;border-radius:12px;padding:10px 18px}
+</style></head><body><main>
+<p id="who"></p><h1 id="q">لحظة…</h1>
+<button id="rec" type="button" hidden>اكبس واحكي</button><p id="sub" role="status"></p><button id="skip" type="button" hidden>سؤال تاني</button><p id="net" role="status" hidden></p></main>
+<script src="config.js"></script><script src="questions.js"></script><script>{
+const $=i=>document.getElementById(i),sub=t=>$('sub').textContent=t;
+let key=location.hash.slice(1);try{if(key)localStorage.darKey=key;else key=localStorage.darKey||''}catch{}
+const api=async(op,b={})=>{const r=await fetch(DAR_API,{method:'POST',headers:{'content-type':'application/json','x-dar-key':key},body:JSON.stringify({op,...b})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error),{status:r.status});return j};
+// كل 3 ثواني من الحكي بتنحفظ على الجهاز، وما بتنمسح إلا بعد ما توصل
+const idb=new Promise((ok,no)=>{const r=indexedDB.open('dar',1);r.onupgradeneeded=()=>{r.result.createObjectStore('m',{keyPath:'id'});r.result.createObjectStore('c',{keyPath:['id','n']})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(s,f,w)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction(s,w?'readwrite':'readonly'),r=f(...[].concat(s).map(x=>t.objectStore(x)));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)})};
+const range=id=>IDBKeyRange.bound([id,0],[id,1e9]);
+const lock=(n,f)=>navigator.locks?navigator.locks.request('dar-'+n,{ifAvailable:true},l=>l?f():null):f();
+let plan=[],at=0,mr=null,starting=false,flushing=null;
+function show(){const x=plan[at%plan.length];$('who').textContent=x.self?'احكيلنا عنك إنت':'احكيلنا عن '+x.name;$('q').textContent=x.q}
+async function send(m){await lock(m.id,async()=>{
+  const cs=await tx('c',s=>s.getAll(range(m.id)));
+  if(cs.length){const b=new Blob(cs.map(c=>c.b),{type:m.type});const r=await api('begin',{id:m.id,person:m.person,q:m.q,type:m.type,secs:cs.length*3>m.secs?m.secs||cs.length*3:m.secs});
+    if(!r.done){const u=await fetch(r.url,{method:'PUT',headers:{'content-type':m.type,'x-upsert':'true'},body:b});if(!u.ok)throw new Error('upload');await api('finish',{id:m.id})}}
+  await tx(['m','c'],(a,c)=>{a.delete(m.id);c.delete(range(m.id))},true)})}
+function flush(){return flushing??=(async()=>{let bad=0;try{for(const m of await tx('m',s=>s.getAll())){if(m.id==mr?.id)continue;try{await send(m)}catch(e){console.warn(e);bad++}}}catch{}
+  $('net').hidden=!bad;$('net').textContent='الحكاية محفوظة على هالجهاز، وبتنبعت لحالها لما يرجع النت. خلّي الصفحة مفتوحة.';flushing=null;return !bad})()}
+$('rec').onclick=async()=>{
+  if(mr){mr.r.stop();return}if(starting)return;starting=true;
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{starting=false;return sub('لازم تسمح للميكروفون. اكبس الزر مرة تانية واختار «سماح». إذا ما زبط، افتح الرابط من Chrome أو Safari.')}
+  const x=plan[at%plan.length],id=crypto.randomUUID(),ty=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));
+  let r;try{r=new MediaRecorder(st,{...(ty&&{mimeType:ty}),audioBitsPerSecond:32000})}catch{st.getTracks().forEach(t=>t.stop());starting=false;return sub('التسجيل ما اشتغل بهالمتصفح. افتح الرابط من Chrome أو Safari.')}
+  const m={id,person:x.id,q:x.q,type:(r.mimeType||ty||'audio/mp4').split(';')[0],secs:0},t0=Date.now();let n=0,w=Promise.resolve(),lost=false,free;
+  lock(id,()=>new Promise(k=>free=k));
+  const put=f=>w=w.then(f).catch(()=>{lost=true});put(()=>tx('m',s=>s.put(m),true));
+  const wl=await navigator.wakeLock?.request('screen').catch(()=>null);
+  const tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);sub('عم نسمعك… '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))},500);
+  r.ondataavailable=e=>{if(e.data.size){const k=n++;put(()=>tx('c',s=>s.put({id,n:k,b:e.data}),true))}};
+  r.onstop=async()=>{clearInterval(tick);st.getTracks().forEach(t=>t.stop());wl?.release();m.secs=Math.max(1,Math.round((Date.now()-t0)/1000));put(()=>tx('m',s=>s.put(m),true));
+    $('rec').disabled=true;$('rec').classList.remove('on');$('rec').textContent='لحظة';sub('عم نبعت الحكاية…');await w;free?.();mr=null;await flushing;
+    const ok=await flush();$('rec').disabled=false;$('rec').textContent='اكبس واحكي';$('skip').hidden=false;
+    if(lost)return sub('ما قدرنا نحفظ كل الحكي على هالجهاز. جرّب تحكيها كمان مرة.');
+    at++;show();sub(ok?'وصلت الحكاية، يسلم تمّك! وهاد سؤال تاني إذا بدك تكمّل.':'الحكاية محفوظة عندك. فيك تكمّل عادي.')};
+  r.onerror=()=>r.state!='inactive'&&r.stop();st.getAudioTracks()[0].onended=()=>r.state!='inactive'&&r.stop();
+  mr={r,id};starting=false;r.start(3000);$('rec').classList.add('on');$('rec').textContent='خلصت';$('skip').hidden=true;sub('عم نسمعك…');
+};
+$('skip').onclick=()=>{at++;show();sub('')};addEventListener('online',flush);setInterval(()=>mr||flush(),30000);
+async function open(){try{
+  const d=await api('hello'),done=new Set(d.done.map(x=>x.person+'|'+x.q));
+  // دور على الأشخاص: سؤال عن كل واحد، الأقدم أول
+  const me=d.people.findIndex(p=>p.id==d.self),ps=me<0?d.people:d.people.slice(0,me+1);
+  const all=QUESTIONS.flatMap(q=>ps.map(p=>({id:p.id,name:p.name,self:p.id==d.self,q})));plan=all.filter(x=>!done.has(x.id+'|'+x.q));if(!plan.length)plan=all;
+  show();$('rec').hidden=$('skip').hidden=false;sub(`أهلاً ${d.name}. اكبس الزر واحكي على راحتك، ولما تخلص اكبسه مرة تانية.`);flush();
+}catch(e){if(e.status==403){$('q').textContent='الرابط مش كامل';sub('افتح الرابط اللي وصلك على واتساب مرة تانية.')}else{$('q').textContent='ما في نت';sub('عم نجرّب لحالنا كل شوي…');setTimeout(open,6000)}}}
+open();
+}</script></body></html>
