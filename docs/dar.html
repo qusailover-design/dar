@@ -179,8 +179,8 @@ $('f').onsubmit=async e=>{e.preventDefault();if(busy)return;
   }catch(e){say(errT(e))}busy=false;$('save').disabled=false};
 function person(p){edP=p;$('pn').value=p?.name||'';$('pr').value=p?.rel||'';$('pb').value=p?.born||'';$('pl').value=p?.place||'';$('po').value=p?.ord??people.length+1;$('pm').textContent='';$('dlg').showModal()}
 $('addP').onclick=()=>person(null);$('editP').onclick=()=>person(people.find(p=>p.id==sel));$('pc').onclick=()=>$('dlg').close();
-$('pf').onsubmit=async e=>{e.preventDefault();
-  try{await api('person',{id:edP?.id||crypto.randomUUID(),name:$('pn').value,rel:$('pr').value,born:num($('pb').value),place:$('pl').value,ord:num($('po').value)??people.length+1});await load();$('dlg').close()}catch(x){$('pm').textContent=errT(x)}};
+let pbusy=false;$('pf').onsubmit=async e=>{e.preventDefault();if(pbusy)return;pbusy=true;
+  try{await api('person',{id:edP?.id||crypto.randomUUID(),name:$('pn').value,rel:$('pr').value,born:num($('pb').value),place:$('pl').value,ord:num($('po').value)??people.length+1});await load();$('dlg').close()}catch(x){$('pm').textContent=errT(x)}pbusy=false};
 $('find').oninput=list;
 $('copy').onclick=async()=>{const t=people.map(p=>{const s=stories.filter(s=>s.person==p.id).sort((a,b)=>(a.year??9999)-(b.year??9999));return s.length?p.name+'\n\n'+s.map(s=>[s.title+(s.year?' ('+s.year+')':''),s.text||'(تسجيل صوتي)',s.teller&&'حكاها '+s.teller].filter(Boolean).join('\n')).join('\n\n'):''}).filter(Boolean).join('\n\n\n');
   try{await navigator.clipboard.writeText(t);$('copy').textContent='انتسخت'}catch{$('copy').textContent='النسخ مش مسموح هون'}setTimeout(()=>$('copy').textContent='انسخ كل الحكايات المكتوبة',2500)};

@@ -22,38 +22,43 @@ let key=location.hash.slice(1);try{if(key)localStorage.darKey=key;else key=local
 const api=async(op,b={})=>{const r=await fetch(DAR_API,{method:'POST',headers:{'content-type':'application/json','x-dar-key':key},body:JSON.stringify({op,...b})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error),{status:r.status});return j};
 // كل 3 ثواني من الحكي بتنحفظ على الجهاز، وما بتنمسح إلا بعد ما توصل
 const idb=new Promise((ok,no)=>{const r=indexedDB.open('dar',1);r.onupgradeneeded=()=>{r.result.createObjectStore('m',{keyPath:'id'});r.result.createObjectStore('c',{keyPath:['id','n']})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+idb.catch(()=>{});
 const tx=async(s,f,w)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction(s,w?'readwrite':'readonly'),r=f(...[].concat(s).map(x=>t.objectStore(x)));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)})};
 const range=id=>IDBKeyRange.bound([id,0],[id,1e9]);
 const lock=(n,f)=>navigator.locks?navigator.locks.request('dar-'+n,{ifAvailable:true},l=>l?f():null):f();
+const mem=new Map(); // نسخة بالذاكرة إذا رفض الجهاز يحفظ
 let plan=[],at=0,mr=null,starting=false,flushing=null;
 function show(){const x=plan[at%plan.length];$('who').textContent=x.self?'احكيلنا عنك إنت':'احكيلنا عن '+x.name;$('q').textContent=x.q}
-async function send(m){await lock(m.id,async()=>{
-  const cs=await tx('c',s=>s.getAll(range(m.id)));
-  if(cs.length){const b=new Blob(cs.map(c=>c.b),{type:m.type});const r=await api('begin',{id:m.id,person:m.person,q:m.q,type:m.type,secs:cs.length*3>m.secs?m.secs||cs.length*3:m.secs});
+async function send(m){let r='skip';await lock(m.id,async()=>{
+  const cs=(await tx('c',s=>s.getAll(range(m.id))).catch(()=>[])).map(c=>c.b),mm=mem.get(m.id)?.c||[],parts=mm.length>=cs.length?mm:cs;
+  if(parts.length){const b=new Blob(parts,{type:m.type});const r=await api('begin',{id:m.id,person:m.person,q:m.q,type:m.type,secs:m.secs||parts.length*3});
     if(!r.done){const u=await fetch(r.url,{method:'PUT',headers:{'content-type':m.type,'x-upsert':'true'},body:b});if(!u.ok)throw new Error('upload');await api('finish',{id:m.id})}}
-  await tx(['m','c'],(a,c)=>{a.delete(m.id);c.delete(range(m.id))},true)})}
-function flush(){return flushing??=(async()=>{let bad=0;try{for(const m of await tx('m',s=>s.getAll())){if(m.id==mr?.id)continue;try{await send(m)}catch(e){console.warn(e);bad++}}}catch{}
-  $('net').hidden=!bad;$('net').textContent='الحكاية محفوظة على هالجهاز، وبتنبعت لحالها لما يرجع النت. خلّي الصفحة مفتوحة.';flushing=null;return !bad})()}
+  r=parts.length?'sent':'empty';mem.delete(m.id);
+  await tx(['m','c'],(a,c)=>{a.delete(m.id);c.delete(range(m.id))},true).catch(()=>{})});return r}
+// بيرجّع نتيجة كل تسجيل: sent وصل، empty فاضي، skip شغال بصفحة تانية، bad ما انبعت
+function flush(){return flushing??=(async()=>{const out={};const ms=new Map((await tx('m',s=>s.getAll()).catch(()=>[])).map(m=>[m.id,m]));for(const [i,x] of mem)ms.set(i,x.m);
+  for(const m of ms.values()){if(m.id==mr?.id)continue;try{out[m.id]=await send(m)}catch(e){console.warn(e);out[m.id]='bad'}}
+  $('net').hidden=!Object.values(out).includes('bad');$('net').textContent='في حكاية لسا ما انبعتت. خلّي الصفحة مفتوحة، وبتنبعت لحالها لما يرجع النت.';flushing=null;return out})()}
 $('rec').onclick=async()=>{
   if(mr){mr.r.stop();return}if(starting)return;starting=true;
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{starting=false;return sub('لازم تسمح للميكروفون. اكبس الزر مرة تانية واختار «سماح». إذا ما زبط، افتح الرابط من Chrome أو Safari.')}
   const x=plan[at%plan.length],id=crypto.randomUUID(),ty=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));
   let r;try{r=new MediaRecorder(st,{...(ty&&{mimeType:ty}),audioBitsPerSecond:32000})}catch{st.getTracks().forEach(t=>t.stop());starting=false;return sub('التسجيل ما اشتغل بهالمتصفح. افتح الرابط من Chrome أو Safari.')}
-  const m={id,person:x.id,q:x.q,type:(r.mimeType||ty||'audio/mp4').split(';')[0],secs:0},t0=Date.now();let n=0,w=Promise.resolve(),lost=false,free;
-  lock(id,()=>new Promise(k=>free=k));
-  const put=f=>w=w.then(f).catch(()=>{lost=true});put(()=>tx('m',s=>s.put(m),true));
-  const wl=await navigator.wakeLock?.request('screen').catch(()=>null);
+  const m={id,person:x.id,q:x.q,type:(r.mimeType||ty||'audio/mp4').split(';')[0],secs:0},t0=Date.now();const c=[];let w=Promise.resolve(),free,wl=null;mem.set(id,{m,c});
+  const held=lock(id,()=>new Promise(k=>free=k));
+  const put=f=>w=w.then(f).catch(e=>console.warn(e));put(()=>tx('m',s=>s.put(m),true));
   const tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);sub('عم نسمعك… '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))},500);
-  r.ondataavailable=e=>{if(e.data.size){const k=n++;put(()=>tx('c',s=>s.put({id,n:k,b:e.data}),true))}};
+  r.ondataavailable=e=>{if(e.data.size){const k=c.push(e.data)-1;put(async()=>{const b=await e.data.arrayBuffer();await tx('c',s=>s.put({id,n:k,b}),true)})}};
   r.onstop=async()=>{clearInterval(tick);st.getTracks().forEach(t=>t.stop());wl?.release();m.secs=Math.max(1,Math.round((Date.now()-t0)/1000));put(()=>tx('m',s=>s.put(m),true));
-    $('rec').disabled=true;$('rec').classList.remove('on');$('rec').textContent='لحظة';sub('عم نبعت الحكاية…');await w;free?.();mr=null;await flushing;
-    const ok=await flush();$('rec').disabled=false;$('rec').textContent='اكبس واحكي';$('skip').hidden=false;
-    if(lost)return sub('ما قدرنا نحفظ كل الحكي على هالجهاز. جرّب تحكيها كمان مرة.');
-    at++;show();sub(ok?'وصلت الحكاية، يسلم تمّك! وهاد سؤال تاني إذا بدك تكمّل.':'الحكاية محفوظة عندك. فيك تكمّل عادي.')};
+    $('rec').disabled=true;$('rec').classList.remove('on');$('rec').textContent='لحظة';sub('عم نبعت الحكاية…');await Promise.race([w,new Promise(k=>setTimeout(k,5000))]);if(free){free();await held}mr=null;await flushing;
+    const res=(await flush())[id];$('rec').disabled=false;$('rec').textContent='اكبس واحكي';$('skip').hidden=false;
+    if(res=='empty')return sub('ما وصلنا صوت من الميكروفون. جرّب كمان مرة.');
+    at++;show();sub(res=='sent'?'وصلت الحكاية، يسلم تمّك! وهاد سؤال تاني إذا بدك تكمّل.':'الحكاية لسا ما انبعتت. لا تسكّر الصفحة.')};
   r.onerror=()=>r.state!='inactive'&&r.stop();st.getAudioTracks()[0].onended=()=>r.state!='inactive'&&r.stop();
   mr={r,id};starting=false;r.start(3000);$('rec').classList.add('on');$('rec').textContent='خلصت';$('skip').hidden=true;sub('عم نسمعك…');
+  navigator.wakeLock?.request('screen').then(x=>mr?.id==id?wl=x:x.release()).catch(()=>{});
 };
-$('skip').onclick=()=>{at++;show();sub('')};addEventListener('online',flush);setInterval(()=>mr||flush(),30000);
+$('skip').onclick=()=>{at++;show();sub('')};addEventListener('online',flush);setInterval(()=>mr||flush(),15000);addEventListener('beforeunload',e=>{if(mem.size)e.preventDefault()});
 async function open(){try{
   const d=await api('hello'),done=new Set(d.done.map(x=>x.person+'|'+x.q));
   // دور على الأشخاص: سؤال عن كل واحد، الأقدم أول
